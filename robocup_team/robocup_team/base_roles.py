@@ -132,5 +132,5 @@ class DefenderBase(BaseRole):
         return area.x_max + BASE_DEFENDER_GAP, area.center_y, 'defender_home'
 
 
-ROLES['K'] = KeeperBase
+ROLES['K0'] = KeeperBase       # the plain base; role K is the goalkeeper of keeper.py
 ROLES['D0'] = DefenderBase       # the plain base; role D is the blocking defender (defender.py)

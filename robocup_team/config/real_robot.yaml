@@ -57,11 +57,14 @@
     # delay the smooth lean attacker was best WITHOUT it, so it is off.
     predict_time: 0.0         # s
 
-    # ---- rule change of 22.12.2026: penalty areas halved, no robot inside (also not the goalkeeper)
+    # ---- rule change of 22.12.2026: penalty areas halved, only our goalkeeper may be in our own
     # do NOT also change the size in real_field.yaml, or the area gets halved twice
     area_depth_scale: 0.5     # 0.5 = half as deep (away from the goal line), 1.0 = as measured
     area_width_scale: 1.0     # 0.5 = half as wide (along the goal line), 1.0 = as measured
-    empty_areas: true         # no robot of our team enters any penalty area
+    empty_areas: true         # no robot of our team enters any penalty area ...
+    keeper_in_area: true      # ... except the goalkeeper (role K), which may be in OUR area (false: it stays outside too)
+    goal_width: 0.0           # m between the posts, 0.0 = as in real_field.yaml (1.194)
+    keeper_speed: 0.5         # m/s, goalkeeper on its line (lower it if it overshoots)
 
     # ---- base roles K (goalkeeper) / D (defender)
     base_speed: 0.35          # m/s

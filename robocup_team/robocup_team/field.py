@@ -141,6 +141,16 @@ class Field:
         return cls(half_length, half_width, corner_sum, goal_half_width,
                    tuple(red['penalty_area']), tuple(red['ball_after_conceding']))
 
+    def set_goal_width(self, width):
+        """
+        Summary: Changes the width of both goals (rule change of 22.12.2026).
+        Input: width between the posts in m; 0 = keep the one of the field file
+        Output: -
+        Additional info: the goals stay centred.
+        """
+        if width > 0.0:
+            self.goal_half_width = 0.5 * width
+
     def scale_penalty_areas(self, depth_scale, width_scale):
         """
         Summary: Makes both penalty areas smaller (rule change of 22.12.2026).

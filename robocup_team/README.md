@@ -1,5 +1,8 @@
 # robocup_team: EE 451 term project, phase one
 
+> **Phase two (real robots), 22.12.2026:** see `docs/STRATEGY.md` for the current team (roles K, D and Z or Z2) and
+> `TEAM_NOTES.md` for what we learned on the robots. The text below describes phase one (roles A, B, C, simulation).
+
 Developed by Tim Bendele, 16.12.2026.
 
 A ROS 2 (Robot Operating System 2) package in Python that controls the red team in

@@ -262,7 +262,14 @@ ros2 launch robocup_team real_robot.launch.py robot:=<mocap name> role:=<L|S|I|R
   course assistant whether that is allowed).
 
 ## 8. Changelog
-- 22.12.2026 (rule change): penalty areas halved, no robot may be inside, also not the goalkeeper. New settings in
+- 22.12.2026 (v5): team = goalkeeper K, defender D, attacker Z (or Z2). New goalkeeper (`keeper.py`): stands on a line
+  0.3 m in front of the goal line, parallel to it, and follows the ball; clears slow balls out of the area. Rules now:
+  area depth halved, only OUR GOALKEEPER may be in our area (`keeper_in_area: true`). `goal_width` in
+  `config/real_robot.yaml` sets the goal width for all roles. Offline: 1 of 200 shots on target went in (old base K, now
+  `K0`: 125 of 200). NOT tested on the real robot yet.
+- 22.12.2026 (attacker option `Z2`): see docs/NOTE_FOR_TIM.md. `Z` behaves as before.
+- 22.12.2026 (rule change): penalty areas halved, no robot may be inside, also not the goalkeeper (later the same
+  day: our goalkeeper may, see above). New settings in
   `config/real_robot.yaml`: `area_depth_scale`, `area_width_scale` (check with the referee which one is halved) and
   `empty_areas`. ALL three robots need them: the old goalkeeper base K stands inside the area. Offline only.
 - 22.12.2026: new defender D (`defender.py`, by Sevde): gets in front of an enemy attack and stands across the

@@ -45,7 +45,7 @@ from .parameters import (AIM_AT_KEEPER_SIDE, AREA_BRAKE_DECELERATION, DEFAULT_BA
                          OBSTACLE_MAX_HEIGHT,
                          MAX_LINEAR_SPEED,
                          MAX_ANGULAR_ACCELERATION, MAX_ANGULAR_SPEED, LEAN_SPEED, LEAN_PUSH_SPEED,
-                         LEAN_SHOT_SPEED, BASE_SPEED, BLOCK_SPEED,
+                         LEAN_SHOT_SPEED, BASE_SPEED, BLOCK_SPEED, KEEPER_SPEED,
                          BLUE_ROBOTS, CONTROL_RATE,
                          KEEPER_HOME_OFFSET, LOG_EVERY_TICKS, LOOP_LATENCY, MAX_ACCELERATION,
                          MAX_CONTROL_PERIOD, MAX_DECELERATION, RED_ROBOTS, ROBOT_STOP_DISTANCE,
@@ -66,7 +66,7 @@ BALL_MAX_JUMP = 0.4         # m, the ball cannot move further between two camera
 BALL_LOST_TIME = 1.0        # s, ... unless it was not seen for this long
 BLIND_CLEAR_DISTANCE = 0.8  # m, other robots must be further away to drive on blind
 BLIND_AREA_DISTANCE = 0.6   # m, ... and our centre this far from a forbidden penalty area
-ATTACKER_ROLES = ('A', 'L', 'S', 'I', 'R', 'Z')   # roles that use attacker_max_command_speed
+ATTACKER_ROLES = ('A', 'L', 'S', 'I', 'R', 'Z', 'Z2')   # roles that use attacker_max_command_speed
 STOP_REPEAT = 3          # stop commands sent at the end (one may get lost)
 QUEUE_DEPTH = 10
 LATCHED_QUEUE_DEPTH = 1
@@ -173,6 +173,8 @@ class PlayerNode(Node):
             'lean_shot_speed': self.declare_parameter('lean_shot_speed', LEAN_SHOT_SPEED).value,
             'base_speed': self.declare_parameter('base_speed', BASE_SPEED).value,
             'block_speed': self.declare_parameter('block_speed', BLOCK_SPEED).value,
+            'keeper_in_area': self.declare_parameter('keeper_in_area', False).value,
+            'keeper_speed': self.declare_parameter('keeper_speed', KEEPER_SPEED).value,
             'empty_areas': self.declare_parameter('empty_areas', False).value,
             'avoid_robots': self.declare_parameter('avoid_robots', True).value,
             # zone teamwork: motion capture names of our attacker and defender
@@ -225,9 +227,10 @@ class PlayerNode(Node):
         area_depth_scale = self.declare_parameter('area_depth_scale', 1.0).value
         area_width_scale = self.declare_parameter('area_width_scale', 1.0).value
         field.scale_penalty_areas(area_depth_scale, area_width_scale)
+        field.set_goal_width(self.declare_parameter('goal_width', 0.0).value)
         area = field.own_penalty_area
         self.get_logger().info(f'penalty area: {area.x_max - area.x_min:.2f} m deep, '
-                               f'{area.y_max - area.y_min:.2f} m wide')
+                               f'{area.y_max - area.y_min:.2f} m wide, goal {2.0 * field.goal_half_width:.2f} m wide')
         # the robots of a game can be given at the start (they change from game
         # to game): red_robots / blue_robots, comma separated; they replace the
         # names of the field file

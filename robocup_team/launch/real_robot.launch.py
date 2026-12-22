@@ -42,7 +42,7 @@ def generate_launch_description():
         DeclareLaunchArgument('red', default_value='', description='red robots of this game, comma separated'),
         DeclareLaunchArgument('blue', default_value='', description='blue robots of this game, comma separated'),
         DeclareLaunchArgument('role', default_value='L',
-                              description='real robots: L, S, I, R, Z attacker; D defender; K goalkeeper'),
+                              description='real robots: L, S, I, R, Z, Z2 attacker; D defender; K goalkeeper'),
         DeclareLaunchArgument('command_topic', default_value='',
                               description='drive topic of THIS robot if it is not the one of real_robot.yaml '
                                           '(e.g. /commands/velocity for a Kobuki)'),

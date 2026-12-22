@@ -3,8 +3,9 @@
 > **Update 22.12.2026:** role `D` is now the BLOCKING DEFENDER (`robocup_team/defender.py`). It gets in front of an
 > enemy attack and stands across the attack line. The zone defender described below is still there as role `D1`.
 > New setting: `block_speed` in `config/real_robot.yaml`. New log mode: `block`. Not tested on the real robot yet.
-> **Rule change:** areas halved and empty (also no goalkeeper): `area_depth_scale`, `area_width_scale`, `empty_areas` in
-> `config/real_robot.yaml`. Where the text below allows the goalkeeper in our area, it is outdated.
+> **Rule change:** the penalty areas have half their depth, and only our goalkeeper may be in our own area. See
+> [STRATEGY.md](STRATEGY.md) for the current rules, settings and match plan. This guide is Tim's original text; use it
+> for the robot setup, tuning and debugging.
 
 From Tim (attacker). This is the same ROS 2 package `robocup_team` that the
 attacker uses, with a **base role `D` for you**. Everything around the
@@ -203,7 +204,7 @@ in one, so the goalkeeper has to clear balls in our area.
 - The ball shows 2 markers almost always (reflective tape?) - check with the
   ball off the field; if the tape is the reason, ask whether it can be changed.
 - A robot standing directly in front of the ball blocks the attacker.
-- Goalkeeper strategy (role K only stands in the goal).
+- Goalkeeper: role K now follows the ball (`keeper.py`), but is not tested on the real robot yet.
 - Defender: better guard position, clearing to the side, tests with Z.
 - Team: all three robots together on the real field (zone teamwork tested
   offline only).

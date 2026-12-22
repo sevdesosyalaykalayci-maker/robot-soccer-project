@@ -130,6 +130,10 @@ class LeanAttacker(Role):
         self.speed = self.parameters.get('lean_speed', LEAN_SPEED)
         self.push_speed = self.parameters.get('lean_push_speed', LEAN_PUSH_SPEED)
         self.shot_speed = self.parameters.get('lean_shot_speed', LEAN_SHOT_SPEED)
+        # changed by the shooting zone attacker Z2 (team_zones.py), otherwise as before
+        self.push_boost = 1.0
+        self.shot_zone = LEAN_SHOT_ZONE
+        self.shot_angle = LEAN_SHOT_ANGLE
         self.avoid = self.parameters.get('avoid_robots', True)
         self.carrot = None
         self.side = 0.0
@@ -209,7 +213,8 @@ class LeanAttacker(Role):
         line_width = LEAN_LINE_WIDTH * (1.0 + self.push_memory)
         is_behind = clamp((-along - 0.3 * LEAN_BEHIND_DISTANCE) / (0.5 * LEAN_BEHIND_DISTANCE), 0.0, 1.0)
         on_line = clamp(1.0 - abs(offset) / line_width, 0.0, 1.0)
-        pushing = is_behind * on_line
+        # push_boost: see ZoneShooter in team_zones.py (1.0 = no change)
+        pushing = min(1.0, self.push_boost * is_behind * on_line)
         self.push_memory += LEAN_CARROT_SMOOTHING * (pushing - self.push_memory)
         target = blend(target, self.push_carrot(me, ball, push_x, push_y, through), pushing)
         target = self.field.clamp_inside(target[0], target[1], LEAN_WAIT_GAP)
@@ -225,8 +230,8 @@ class LeanAttacker(Role):
         #    not follow it into the area); grows smoothly with the alignment
         area = self.field.enemy_penalty_area
         heading_error = abs(wrap_angle(math.atan2(push_y, push_x) - me.heading))
-        near_area = clamp((ball.x - (area.x_min - LEAN_SHOT_ZONE)) / (0.5 * LEAN_SHOT_ZONE), 0.0, 1.0)
-        aimed = clamp(1.0 - heading_error / LEAN_SHOT_ANGLE, 0.0, 1.0)
+        near_area = clamp((ball.x - (area.x_min - self.shot_zone)) / (0.5 * self.shot_zone), 0.0, 1.0)
+        aimed = clamp(1.0 - heading_error / self.shot_angle, 0.0, 1.0)
         shooting = pushing * near_area * aimed
 
         # 5. steer: one law for everything

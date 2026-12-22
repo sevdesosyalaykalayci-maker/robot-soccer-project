@@ -9,17 +9,27 @@ EE 451 term project (2026), phase two: the ROS 2 Jazzy package of our three-robo
 | `robocup_team/` | ROS 2 package: roles, motion, safety filter, 2D simulator |
 | `robocup_team/TEAM_NOTES.md` | What we learned on the real robots. **Read this first.** |
 | `robocup_team/config/` | Robot settings (`real_robot.yaml`) and field measurements (`real_field.yaml`) |
-| `docs/DEFENDER_STRATEGY.md` | Defender strategy, installation and first test on the field |
-| `docs/README_DEFENDER.md` | Detailed guide to the defender package |
+| `docs/STRATEGY.md` | Strategy and match plan: roles, rules, start commands, first tests on the field |
+| `docs/NOTE_FOR_TIM.md` | Striker option `Z2` and how it differs from `Z` |
+| `docs/README_DEFENDER.md` | Tim's guide to the defender package: robot setup, tuning, debugging |
+
+## Team
+
+| Role | Robot | Code |
+|---|---|---|
+| `K` | Goalkeeper: follows the ball on a line in front of the goal | `robocup_team/robocup_team/keeper.py` |
+| `D` | Defender: gets in front of the enemy and blocks | `robocup_team/robocup_team/defender.py` |
+| `Z` | Striker, Tim's version, behaviour unchanged | `robocup_team/robocup_team/team_zones.py` |
+| `Z2` | Striker option with an earlier, stronger shot | `robocup_team/robocup_team/team_zones.py` |
 
 ## Status (22.12.2026)
 
-- Code: version v3 (goalkeeper, one defender, attacker). v4 (two defenders) was dropped.
-- v3 setting: the penalty area has half its original depth and no robot may enter it.
-- The task changed again: there is a goalkeeper and the goal gets bigger. The code does not include the new goal size yet.
-- The new defender (role `D`) has only been tested in the 2D simulator, not on a real robot.
+- Code: version v5.
+- **Nothing in v5 has been tested on the real robots yet**, only in the 2D simulator.
+- The penalty areas have half their original depth. Only our goalkeeper may be in our own area.
+- The goal may get wider. When the new width is known, set `goal_width` in `config/real_robot.yaml` on all three robots.
+- Open problem: with opponents on the field we did not score in the simulator, neither with `Z` nor with `Z2`.
 - The side walls and cut corners in `real_field.yaml` are simulation values. Check them on the field.
-- The v3 goalkeeper hardly moves and does not clear the ball.
 
 ## Installation
 

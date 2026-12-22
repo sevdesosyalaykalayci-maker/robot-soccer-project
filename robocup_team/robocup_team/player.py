@@ -10,7 +10,7 @@ Summary: One player = world model + role + safety filter + driver. It contains
 from .field import TeamFrame
 from .motion import Driver, SafetyFilter, StuckDetector
 from .parameters import MAX_ACCELERATION, MAX_ANGULAR_ACCELERATION, MAX_ANGULAR_SPEED, MAX_DECELERATION
-from . import base_roles, defender, lean_attacker, team_zones  # noqa: F401  (register all roles)
+from . import base_roles, defender, keeper, lean_attacker, team_zones  # noqa: F401  (register all roles)
 from .roles import ROLES
 from .world import Track, World
 
@@ -39,8 +39,10 @@ class Player:
         safety_parameters = dict(parameters.get('safety', {}))
         if role_name == 'chaser':
             safety_parameters['ignore_robots'] = True
-        # rule change of 22.12.2026: NO robot may be in a penalty area, also not the goalkeeper
+        # rule change of 22.12.2026: no robot may be in a penalty area
+        # (keeper_in_area: the goalkeeper is the exception and may be in OUR area)
         self.empty_areas = parameters.get('empty_areas', False)
+        self.keeper_in_area = parameters.get('keeper_in_area', False)
         self.safety = SafetyFilter(field, **safety_parameters)
         self.driver = Driver(parameters.get('a_max', MAX_ACCELERATION),
                              parameters.get('a_brake', MAX_DECELERATION),
@@ -118,6 +120,8 @@ class Player:
             if self.empty_areas:
                 field = world.field
                 self.role.forbidden_areas = [field.own_penalty_area, field.enemy_penalty_area]
+                if self.role.name == 'K' and self.keeper_in_area:
+                    self.role.forbidden_areas = [field.enemy_penalty_area]
             # 1. the role decides
             linear, angular, status = self.role.step(world)
             # 2. back off if we are stuck
