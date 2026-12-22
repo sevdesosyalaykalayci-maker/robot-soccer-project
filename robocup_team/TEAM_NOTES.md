@@ -262,14 +262,6 @@ ros2 launch robocup_team real_robot.launch.py robot:=<mocap name> role:=<L|S|I|R
   course assistant whether that is allowed).
 
 ## 8. Changelog
-- 22.12.2026 (two defenders): no goalkeeper any more. Both defenders run role `D` with `defender:=<left>,<right>` (same
-  order on all robots, left = seen from our goal). The one of the ball's side plays, the other covers the goal
-  (mode `cover`). Offline, 28 matches against aggressive robots: ball in our area 2.1 times per match, 3.3 with
-  goalkeeper + one defender, 3.4 with two defenders without the split. Not tested on the real robot.
-- 22.12.2026 (attacker, proposal for Tim): offline Z never scores, also without enemies: the weight `pushing` only
-  reaches ~0.6 with the ball at the robot, so the shot speed is hardly used and the ball stops in the area. New role
-  `Z2` = Z with a stronger, earlier shot: 10.4 instead of 0 goals in 5 min on an EMPTY field. Against moving enemies
-  still 0 goals (head-on duels in midfield). `Z` is unchanged.
 - 22.12.2026 (rule change): penalty areas halved, no robot may be inside, also not the goalkeeper. New settings in
   `config/real_robot.yaml`: `area_depth_scale`, `area_width_scale` (check with the referee which one is halved) and
   `empty_areas`. ALL three robots need them: the old goalkeeper base K stands inside the area. Offline only.

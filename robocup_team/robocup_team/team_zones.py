@@ -30,8 +30,7 @@ import math
 
 from .geom import clamp, unit_vector, wrap_angle
 from .lean_attacker import LeanAttacker, avoid_robots, blend
-from .parameters import (SHOOTER_PUSH_BOOST, SHOOTER_SHOT_ANGLE, SHOOTER_SHOT_ZONE,
-                         ZONE_ARRIVED_DISTANCE, ZONE_BLEND, ZONE_DEFENDER_GAP, ZONE_FORCE_HANDOVER, ZONE_HIGH,
+from .parameters import (ZONE_ARRIVED_DISTANCE, ZONE_BLEND, ZONE_DEFENDER_GAP, ZONE_FORCE_HANDOVER, ZONE_HIGH,
                          ZONE_LOW, ZONE_READY_AHEAD, ZONE_STEP_BACK, ZONE_STEP_SIDE, ZONE_SUPPORT_AHEAD,
                          ZONE_SUPPORT_SIDE, ZONE_TURN_GAIN)
 from .roles import ROLES
@@ -41,7 +40,7 @@ class ZoneTeam:
     """
     Summary: The shared zone decision (who owns the ball).
     Additional info: members owner ('attacker' or 'defender'), attacker_name,
-                     defender_names (one or two robots).
+                     defender_name.
     """
 
     def __init__(self, parameters):
@@ -52,9 +51,7 @@ class ZoneTeam:
         Additional info: -
         """
         self.attacker_name = parameters.get('attacker_robot', '')
-        # one or two defenders, comma separated (robot2 or robot2,robot3)
-        names = parameters.get('defender_robot', '').split(',')
-        self.defender_names = [name.strip() for name in names if name.strip()]
+        self.defender_name = parameters.get('defender_robot', '')
         self.owner = None
 
     def track(self, world, name):
@@ -78,8 +75,8 @@ class ZoneTeam:
                          zones with hysteresis (see the file header).
         """
         partner = 'defender' if my_role == 'attacker' else 'attacker'
-        partner_names = self.defender_names if partner == 'defender' else [self.attacker_name]
-        if all(self.track(world, name) is None for name in partner_names):
+        partner_name = self.defender_name if partner == 'defender' else self.attacker_name
+        if self.track(world, partner_name) is None:
             self.owner = my_role
             return self.owner
         ball_x = world.ball.x
@@ -187,31 +184,6 @@ class ZoneAttacker(ZonePlayer):
         return x, ball.y + side * ZONE_SUPPORT_SIDE
 
 
-class ZoneShooter(ZoneAttacker):
-    """
-    Summary: Zone attacker with a real shot (role Z2). Everything else is Z.
-    Additional info: Z hardly ever reaches its shot speed: with the ball
-                     touching the robot the weight "pushing" only reaches
-                     about 0.6, and the speed-up starts late and fades out
-                     with a small heading error. The robot has to brake well
-                     before the area, so the ball stops inside it. Z2 pushes
-                     with full weight and speeds up earlier.
-    """
-    name = 'Z2'
-
-    def __init__(self, field, parameters=None):
-        """
-        Summary: Sets the shot values.
-        Input: field, parameters
-        Output: -
-        Additional info: -
-        """
-        super().__init__(field, parameters)
-        self.push_boost = SHOOTER_PUSH_BOOST
-        self.shot_zone = SHOOTER_SHOT_ZONE
-        self.shot_angle = SHOOTER_SHOT_ANGLE
-
-
 class ZoneDefender(ZonePlayer):
     """
     Summary: Zone defender (role D): plays the ball in our half and pushes it
@@ -292,5 +264,4 @@ class ZoneDefender(ZonePlayer):
 
 
 ROLES['Z'] = ZoneAttacker
-ROLES['Z2'] = ZoneShooter
 ROLES['D1'] = ZoneDefender     # role D is the blocking defender (defender.py), built on this one

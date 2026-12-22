@@ -3,8 +3,6 @@
 > **Update 22.12.2026:** role `D` is now the BLOCKING DEFENDER (`robocup_team/defender.py`). It gets in front of an
 > enemy attack and stands across the attack line. The zone defender described below is still there as role `D1`.
 > New setting: `block_speed` in `config/real_robot.yaml`. New log mode: `block`. Not tested on the real robot yet.
-> **Two defenders, no goalkeeper:** both run `role:=D` with `defender:=<left>,<right>`, the same order on all robots
-> (left = seen from our goal). The one of the ball's side plays, the other covers the goal (log mode `cover`).
 > **Rule change:** areas halved and empty (also no goalkeeper): `area_depth_scale`, `area_width_scale`, `empty_areas` in
 > `config/real_robot.yaml`. Where the text below allows the goalkeeper in our area, it is outdated.
 
@@ -82,7 +80,7 @@ ros2 topic echo /mocap/rigid_bodies --once | grep "name: robot"
 ```
 Then (driver running in terminal 1):
 ```bash
-ros2 launch robocup_team real_robot.launch.py robot:=robot3 role:=D team:=red red:=robot1,robot2,robot3 blue:=robot4,robot5,robot6 attacker:=robot1 defender:=robot2,robot3
+ros2 launch robocup_team real_robot.launch.py robot:=robot3 role:=D team:=red red:=robot1,robot2,robot3 blue:=robot4,robot5,robot6 attacker:=robot1 defender:=robot2
 ```
 - `attacker:=` / `defender:=` the names of our attacker and defender (the
   zone teamwork needs them on both robots).

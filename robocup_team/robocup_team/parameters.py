@@ -290,23 +290,3 @@ BLOCK_SIDE_GAIN = 3.0           # 1/s, speed along the blocking line per m of er
 BLOCK_STILL_SPEED = 0.08        # m/s, slower than this the ball lies still
 BLOCK_PATIENCE = 3.0            # s, ball still for this long while we block: play it ...
 BLOCK_PLAY_TIME = 2.0           # s, ... for this long
-
-# ---- two defenders (both role D, defender.py): one plays the ball, the other covers the goal
-SIDE_HYSTERESIS = 0.3           # m, the ball must be this far over the middle line to change the duty
-COVER_OVERLAP = 0.4             # m, the covering defender goes at most this far over the middle line
-PARTNER_TIMEOUT = 1.0           # s, partner not seen for this long: defend alone
-PARTNER_PATIENCE = 3.0          # s, partner should play but stands still: take over
-FIRST_DEFENDER_GAP = 1.3        # m, first defender waits this far in front of our area (ball in the enemy half)
-COVER_GAP = 0.4                 # m, covering defender in front of our area
-COVER_MAX_Y = 0.7               # m, it does not go further to the side (goal half width 0.6)
-COVER_SHOT_SPEED = 0.2          # m/s, ball faster than this towards our goal: go where it will arrive
-COVER_SEPARATION = 0.7          # m, distance kept between the two defenders
-COVER_BLEND = 0.05              # per control step (50 Hz): change of duty in ~0.4 s
-
-HELP_WHEN_BEATEN = True         # the other defender takes the ball when the one of that side is beaten
-BEATEN_DISTANCE = 0.1           # m, ball this much closer to our goal line than the defender: beaten
-
-# ---- zone attacker with a real shot (role Z2, team_zones.py)
-SHOOTER_PUSH_BOOST = 2.0        # push with full weight although the ball touches the robot
-SHOOTER_SHOT_ZONE = 1.2         # m, speeding up starts this far before the enemy penalty area
-SHOOTER_SHOT_ANGLE = math.radians(60)   # heading error at which the speed-up has faded out

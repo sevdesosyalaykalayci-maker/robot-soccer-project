@@ -66,7 +66,7 @@ BALL_MAX_JUMP = 0.4         # m, the ball cannot move further between two camera
 BALL_LOST_TIME = 1.0        # s, ... unless it was not seen for this long
 BLIND_CLEAR_DISTANCE = 0.8  # m, other robots must be further away to drive on blind
 BLIND_AREA_DISTANCE = 0.6   # m, ... and our centre this far from a forbidden penalty area
-ATTACKER_ROLES = ('A', 'L', 'S', 'I', 'R', 'Z', 'Z2')   # roles that use attacker_max_command_speed
+ATTACKER_ROLES = ('A', 'L', 'S', 'I', 'R', 'Z')   # roles that use attacker_max_command_speed
 STOP_REPEAT = 3          # stop commands sent at the end (one may get lost)
 QUEUE_DEPTH = 10
 LATCHED_QUEUE_DEPTH = 1
@@ -238,8 +238,6 @@ class PlayerNode(Node):
         if robot not in teams[team]:
             teams[team] = teams[team] + [robot]
         self.get_logger().info(f"red: {', '.join(teams['red'])}   blue: {', '.join(teams['blue'])}")
-        if role == 'D' and robot not in [name.strip() for name in parameters['defender_robot'].split(',')]:
-            self.get_logger().warn(f'{robot} is not in defender:= -> it defends alone, without left/right split')
         enemy_team = 'blue' if team == 'red' else 'red'
         teammates = [name for name in teams[team] if name != robot]
         self.player = Player(field, team, robot, teammates, teams[enemy_team], role, parameters)

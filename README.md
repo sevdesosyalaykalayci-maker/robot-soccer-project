@@ -9,16 +9,17 @@ EE 451 dönem projesi (2026), faz 2: üç robotluk futbol takımının ROS 2 Jaz
 | `robocup_team/` | ROS 2 paketi: roller, hareket, güvenlik filtresi, 2D simülatör |
 | `robocup_team/TEAM_NOTES.md` | Gerçek robotta öğrendiklerimiz. **Önce bunu oku.** |
 | `robocup_team/config/` | Robot ayarları (`real_robot.yaml`) ve saha ölçüleri (`real_field.yaml`) |
-| `docs/MAC_PLANI.md` | Maç planı: roller, kurallar, kurulum, başlatma komutları, sahada deneme sırası |
+| `docs/DEFANS_STRATEJISI.md` | Defansın stratejisi, kurulum ve sahada ilk deneme |
 | `docs/README_DEFENDER.md` | Defans paketinin İngilizce kılavuzu |
 
 ## Durum (22.12.2026)
 
-- Kod: v4 sürümü. Kaleci yok; sol defans, sağ defans ve saldırgan. Ceza sahası derinliği yarıya indi, içine hiçbir robot giremez.
-- v4 sadece 2D simülatörde denendi, gerçek robotta henüz denenmedi.
+- Kod: v3 sürümü (kaleci, bir defans, saldırgan). v4 (iki defans) bırakıldı.
+- v3 ayarı: ceza sahası derinliği yarıda, içine hiçbir robot giremez.
+- Görev tanımı yeniden değişti: kaleci var ve kale büyüyor. Kod yeni kale ölçüsünü henüz içermiyor.
+- Yeni defans (rol `D`) sadece 2D simülatörde denendi, gerçek robotta henüz denenmedi.
 - `real_field.yaml` içindeki yan duvar ve köşe ölçüleri simülasyon değeridir, sahada kontrol edilmeli.
-- Simülasyonda rakibe karşı henüz gol atamıyoruz (ayrıntı maç planında).
-- Paketin `TEAM_NOTES.md` ve `README.md` dosyalarında kaleciden söz eden bölümler eski düzene ait.
+- v3 kalecisi neredeyse hiç hareket etmez ve topu uzaklaştırmaz.
 
 ## Kurulum
 
