@@ -8,7 +8,7 @@ __pycache__/
 build/
 install/
 log/
-# Kayitlar ve videolar
+# Recordings and videos
 robocup_logs/
 *.db3
 *.mcap

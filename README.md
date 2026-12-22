@@ -1,27 +1,27 @@
-# EE 451 robot futbolu
+# EE 451 Robot Soccer
 
-EE 451 dönem projesi (2026), faz 2: üç robotluk futbol takımının ROS 2 Jazzy paketi.
+EE 451 term project (2026), phase two: the ROS 2 Jazzy package of our three-robot soccer team.
 
-## Klasörler
+## Contents
 
-| Yol | İçerik |
+| Path | What it is |
 |---|---|
-| `robocup_team/` | ROS 2 paketi: roller, hareket, güvenlik filtresi, 2D simülatör |
-| `robocup_team/TEAM_NOTES.md` | Gerçek robotta öğrendiklerimiz. **Önce bunu oku.** |
-| `robocup_team/config/` | Robot ayarları (`real_robot.yaml`) ve saha ölçüleri (`real_field.yaml`) |
-| `docs/DEFANS_STRATEJISI.md` | Defansın stratejisi, kurulum ve sahada ilk deneme |
-| `docs/README_DEFENDER.md` | Defans paketinin İngilizce kılavuzu |
+| `robocup_team/` | ROS 2 package: roles, motion, safety filter, 2D simulator |
+| `robocup_team/TEAM_NOTES.md` | What we learned on the real robots. **Read this first.** |
+| `robocup_team/config/` | Robot settings (`real_robot.yaml`) and field measurements (`real_field.yaml`) |
+| `docs/DEFENDER_STRATEGY.md` | Defender strategy, installation and first test on the field |
+| `docs/README_DEFENDER.md` | Detailed guide to the defender package |
 
-## Durum (22.12.2026)
+## Status (22.12.2026)
 
-- Kod: v3 sürümü (kaleci, bir defans, saldırgan). v4 (iki defans) bırakıldı.
-- v3 ayarı: ceza sahası derinliği yarıda, içine hiçbir robot giremez.
-- Görev tanımı yeniden değişti: kaleci var ve kale büyüyor. Kod yeni kale ölçüsünü henüz içermiyor.
-- Yeni defans (rol `D`) sadece 2D simülatörde denendi, gerçek robotta henüz denenmedi.
-- `real_field.yaml` içindeki yan duvar ve köşe ölçüleri simülasyon değeridir, sahada kontrol edilmeli.
-- v3 kalecisi neredeyse hiç hareket etmez ve topu uzaklaştırmaz.
+- Code: version v3 (goalkeeper, one defender, attacker). v4 (two defenders) was dropped.
+- v3 setting: the penalty area has half its original depth and no robot may enter it.
+- The task changed again: there is a goalkeeper and the goal gets bigger. The code does not include the new goal size yet.
+- The new defender (role `D`) has only been tested in the 2D simulator, not on a real robot.
+- The side walls and cut corners in `real_field.yaml` are simulation values. Check them on the field.
+- The v3 goalkeeper hardly moves and does not clear the ball.
 
-## Kurulum
+## Installation
 
 ```bash
 mkdir -p ~/ros2_ws/src && cd ~/ros2_ws/src
@@ -31,20 +31,20 @@ colcon build --symlink-install --packages-select robocup_team
 source install/setup.bash
 ```
 
-`src` içinde eski bir `robocup_team` klasörü varsa önce `src` dışına taşı, yoksa colcon aynı paketi iki kez bulur.
+The repository is private, so sign in to GitHub on the Pi first. If there is already an old `robocup_team` folder in `src`, move it out of `src`. Otherwise colcon finds the same package twice.
 
-## Testler (ROS gerekmez)
+## Tests (no ROS needed)
 
 ```bash
 cd ~/ros2_ws/src/robot-soccer-project/robocup_team
 python3 -m pytest -q test
 ```
 
-## Birlikte çalışma
+## Working together
 
-1. Başlamadan önce: `git switch main && git pull`
-2. Kendi dalını aç: `git switch -c isim/konu`
-3. Kaydet ve gönder: `git add -A && git commit -m "Ne değişti"`, sonra `git push -u origin HEAD`
-4. GitHub'da pull request aç, bir takım arkadaşı bakınca `main` ile birleştir.
+1. Before you start: `git switch main && git pull`
+2. Create your own branch: `git switch -c name/topic`
+3. Commit and push: `git add -A && git commit -m "What changed"`, then `git push -u origin HEAD`
+4. Open a pull request on GitHub and merge it into `main` after a teammate has looked at it.
 
-Üç robot da maçta aynı `main` sürümünü ve aynı `real_robot.yaml` ayarlarını kullanmalı.
+In a match, all three robots must run the same version of `main` with the same `real_robot.yaml` settings.
