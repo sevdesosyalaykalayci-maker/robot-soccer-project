@@ -262,6 +262,11 @@ ros2 launch robocup_team real_robot.launch.py robot:=<mocap name> role:=<L|S|I|R
   course assistant whether that is allowed).
 
 ## 8. Changelog
+- 22.12.2026 (v6): defender D reworked (`defender.py`). It retreats backwards in front of an attack instead of turning
+  first, stays on the line ball -> our goal when an enemy is near the ball, guards 1.3 m in front of our area, blocks a
+  coming ball from x = +0.3 m on, and stays in our half when the attacker is off the field. Field measured with a tape:
+  goal 1.20 m, area 0.495 m deep, end of the back wall |y| = 1.791 m. Offline, one attacker against D, 160 attacks: ball
+  in our area 3 % (v5 40 %, D1 71 %); whole matches 1.4 instead of 1.9 times. NOT tested on the real robot yet.
 - 22.12.2026 (v5): team = goalkeeper K, defender D, attacker Z (or Z2). New goalkeeper (`keeper.py`): stands on a line
   0.3 m in front of the goal line, parallel to it, and follows the ball; clears slow balls out of the area. Rules now:
   area depth halved, only OUR GOALKEEPER may be in our area (`keeper_in_area: true`). `goal_width` in

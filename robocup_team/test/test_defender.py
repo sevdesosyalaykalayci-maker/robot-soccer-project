@@ -88,3 +88,64 @@ def test_no_robot_in_the_halved_area():
             v, w = 0.018 * (left + right), 0.036 * (right - left) / 0.26
             x, y, heading = x + 0.02 * v * math.cos(heading), y + 0.02 * v * math.sin(heading), heading + 0.02 * w
             assert field.own_penalty_area.signed_distance(x, y)[0] > 0.165
+
+
+def role_d(ball, enemy, attacker, ball_velocity=0.0, seconds=1.0):
+    """
+    Summary: Role D at (-1.4, 0.3) with a ball that moves along x.
+    Input: ball (x, y) at the end, enemy, attacker, ball_velocity (m/s), seconds
+    Output: (player, status)
+    Additional info: the enemy moves with the ball.
+    """
+    field = Field()
+    field.scale_penalty_areas(0.5, 1.0)
+    player = Player(field, 'red', 'red_3', ['red_1', 'red_2'], ['blue_1'], 'D',
+                    {'empty_areas': True, 'attacker_robot': 'red_2', 'defender_robot': 'red_3'})
+    status = None
+    steps = int(seconds / 0.02)
+    for step in range(steps):
+        time = 0.02 * step
+        shift = ball_velocity * (time - 0.02 * (steps - 1))
+        player.on_pose('red_3', -1.4, 0.3, 1.57, time)
+        player.on_pose('red_2', attacker[0], attacker[1], 0.0, time)
+        player.on_pose('ball', ball[0] + shift, ball[1], 0.0, time)
+        player.on_pose('blue_1', enemy[0] + shift, enemy[1], math.pi, time)
+        _, status = player.tick(time, 0.02)
+    return player, status
+
+
+def test_guards_on_the_ball_line_when_an_enemy_is_near():
+    """
+    Summary: Ball in the enemy half with an enemy at it: stand between ball and goal, not aside.
+    Input: -
+    Output: - (pytest assertion)
+    Additional info: before, the defender went 1-2 m to the side.
+    """
+    player, _ = role_d((0.6, 0.8), (0.9, 0.8), (0.2, 0.7))
+    x, y = player.role.support_point(player.world, player.world.ball)
+    on_line = 0.8 * (x + 3.0) / 3.6
+    assert abs(y - on_line) < 0.05
+
+
+def test_blocks_in_midfield_only_a_coming_ball():
+    """
+    Summary: Midfield: block an advancing enemy, but not at a still ball or when our attacker has it.
+    Input: -
+    Output: - (pytest assertion)
+    Additional info: -
+    """
+    enemy = (0.22, 0.0)
+    assert role_d((0.0, 0.0), enemy, (0.5, 1.5), -0.3)[1]['mode'] == 'block'
+    assert role_d((0.0, 0.0), enemy, (0.5, 1.5), 0.0)[1]['mode'] != 'block'
+    assert role_d((0.0, 0.0), enemy, (-0.3, 0.0), -0.3)[1]['mode'] != 'block'
+
+
+def test_stays_back_without_the_attacker():
+    """
+    Summary: Attacker removed from the field: the defender does not chase the ball into the enemy half.
+    Input: -
+    Output: - (pytest assertion)
+    Additional info: -
+    """
+    player, status = role_d((1.0, 0.0), (1.3, 0.0), (-9.0, 9.0))
+    assert status['mode'].startswith('support')

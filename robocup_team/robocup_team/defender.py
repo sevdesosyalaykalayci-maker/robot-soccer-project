@@ -15,6 +15,11 @@ Summary: BLOCKING DEFENDER (role D). It keeps the zone teamwork with the
            - There it stands ACROSS the line, so it can follow the ball to
              both sides by driving forwards or backwards. Facing the ball it
              would have to turn 90 deg first, and the ball gets past.
+           - Near the block point it still drives back with the ball: heading
+             to the point, forwards or backwards, whichever is quicker.
+           - While the attacker plays the ball and an enemy is near it, the
+             defender stays on the line ball -> our goal (home_point).
+           - In midfield it only blocks a ball that comes towards us.
            - If the ball lies still, it does not keep blocking (rule 7) but
              plays the ball like the zone defender.
          The change between blocking and playing the ball is a weight (no hard
@@ -25,13 +30,64 @@ import math
 
 from .geom import clamp, unit_vector, wrap_angle
 from .lean_attacker import avoid_robots, blend
-from .parameters import (BLOCK_ACROSS_DISTANCE, BLOCK_AWAY_DIRECTION, BLOCK_BALL_SPEED, BLOCK_BLEND,
-                         BLOCK_ENEMY_DISTANCE, BLOCK_GOAL_WEIGHT, BLOCK_HOLD_GAP, BLOCK_LINE_X, BLOCK_MIN_GAP,
-                         BLOCK_PATIENCE, BLOCK_PLAY_TIME, BLOCK_SIDE_GAIN, BLOCK_SPEED, BLOCK_STEP,
-                         BLOCK_STILL_SPEED, BLOCK_TIME_RESERVE, LEAN_WAIT_GAP, ZONE_DEFENDER_EMPTY_GAP,
-                         ZONE_TURN_GAIN)
+from .parameters import (BLOCK_ACROSS_DISTANCE, BLOCK_ADVANCE_SPEED, BLOCK_ADVANCE_TIME, BLOCK_ALIGN_DISTANCE,
+                         BLOCK_AWAY_DIRECTION, BLOCK_BALL_SPEED, BLOCK_BLEND, BLOCK_ENEMY_DISTANCE,
+                         BLOCK_GOAL_WEIGHT, BLOCK_HOLD_GAP, BLOCK_LINE_X, BLOCK_MIN_GAP, BLOCK_PATIENCE,
+                         BLOCK_PLAY_TIME, BLOCK_SIDE_GAIN, BLOCK_SPEED, BLOCK_STEP, BLOCK_STILL_SPEED,
+                         BLOCK_TIME_RESERVE, GUARD_ENEMY_DISTANCE, GUARD_GAP, LEAN_WAIT_GAP, TEAMMATE_TIMEOUT,
+                         ZONE_HIGH, ZONE_LOW, ZONE_TURN_GAIN)
 from .roles import ROLES
-from .team_zones import ZoneDefender
+from .team_zones import ZoneDefender, ZoneTeam
+
+
+class DefenderTeam(ZoneTeam):
+    """
+    Summary: The zone decision (who owns the ball), seen by the defender.
+    Additional info: same rule as ZoneTeam while the attacker is on the field.
+                     Different when it is not: the defender does not run after
+                     the ball into the enemy half, somebody has to stay back.
+    """
+
+    def __init__(self, parameters, field):
+        """
+        Summary: Like ZoneTeam, and keeps the field.
+        Input: parameters, field
+        Output: -
+        Additional info: -
+        """
+        super().__init__(parameters)
+        self.field = field
+
+    def track(self, world, name):
+        """
+        Summary: Track of a teammate that is really in the game.
+        Input: world, name
+        Output: track or None
+        Additional info: not in the game = outside the field (removed for
+                         30 s) or not seen for TEAMMATE_TIMEOUT.
+        """
+        track = super().track(world, name)
+        if track is None or world.time - track.last_time > TEAMMATE_TIMEOUT:
+            return None
+        if not self.field.inside(track.x, track.y, -0.1):
+            return None
+        return track
+
+    def update(self, world, my_role):
+        """
+        Summary: Decides who owns the ball now.
+        Input: world, my_role
+        Output: 'attacker' or 'defender'
+        Additional info: without the attacker the defender plays the ball only
+                         in our half (same limits as with the attacker).
+        """
+        if self.track(world, self.attacker_name) is not None:
+            return super().update(world, my_role)
+        if world.ball.x > ZONE_HIGH:
+            self.owner = 'attacker'
+        elif world.ball.x < ZONE_LOW or self.owner is None:
+            self.owner = 'defender'
+        return self.owner
 
 
 class BlockingDefender(ZoneDefender):
@@ -51,8 +107,10 @@ class BlockingDefender(ZoneDefender):
         """
         super().__init__(field, parameters)
         self.block_speed = self.parameters.get('block_speed', BLOCK_SPEED)
+        self.team = DefenderTeam(self.parameters, field)
         self.block_weight = 0.0
         self.still_since = None         # time since when the ball lies still while we block
+        self.advance_until = -1.0       # until this time the ball counts as coming towards us
         self.play_until = -1.0          # until this time we play the ball instead of blocking
 
     def home_point(self, ball):
@@ -62,17 +120,33 @@ class BlockingDefender(ZoneDefender):
         Output: (x, y)
         Additional info: if no robot may be in the penalty area, the
                          goalkeeper stands right in front of it. Then we guard
-                         further forward (ZONE_DEFENDER_EMPTY_GAP), so that we
+                         further forward (GUARD_GAP), so that we
                          do not stand in each other's way.
         """
         if not self.parameters.get('empty_areas', False):
             return super().home_point(ball)
         area = self.field.own_penalty_area
         goal_x, goal_y = self.field.own_goal_center
-        x = area.x_max + ZONE_DEFENDER_EMPTY_GAP
+        x = area.x_max + GUARD_GAP
         direction_x, direction_y = unit_vector(ball.x - goal_x, ball.y - goal_y)
         y = goal_y + direction_y / direction_x * (x - goal_x) if direction_x > 0.05 else ball.y
         return x, clamp(y, -1.0, 1.0)
+
+    def support_point(self, world, ball):
+        """
+        Summary: Where to stand while the attacker plays the ball.
+        Input: world, ball
+        Output: (x, y)
+        Additional info: the zone defender D1 steps aside after a handover to
+                         make room for the attacker. With an enemy near the
+                         ball this opened the way to our goal: the defender
+                         stood 1-2 m beside the ball line and came too late.
+                         So it only steps aside while no enemy is near.
+        """
+        for enemy in world.enemy_tracks():
+            if math.hypot(enemy.x - ball.x, enemy.y - ball.y) < GUARD_ENEMY_DISTANCE:
+                return self.home_point(ball)
+        return super().support_point(world, ball)
 
     def enemy_at_ball(self, world):
         """
@@ -144,17 +218,40 @@ class BlockingDefender(ZoneDefender):
             point = self.home_point(ball)
         return point
 
+    def attacker_has_it(self, world):
+        """
+        Summary: Is our attacker at the ball, on the goal side of it?
+        Input: world
+        Output: True or False
+        Additional info: then it is between the enemy and our goal and plays
+                         the ball; we stay at the guard point behind it.
+        """
+        attacker = self.team.track(world, self.team.attacker_name)
+        ball = world.ball
+        return (attacker is not None and attacker.x < ball.x
+                and math.hypot(attacker.x - ball.x, attacker.y - ball.y) < BLOCK_ENEMY_DISTANCE)
+
     def should_block(self, world, enemy):
         """
         Summary: Is an enemy bringing the ball towards our goal?
         Input: world, enemy at the ball (or None)
         Output: True or False
         Additional info: not when the ball is in our penalty area (goalkeeper)
-                         or when the enemy pushes it away from our goal.
+                         or when the enemy pushes it away from our goal. In
+                         midfield only while the ball comes towards us and our
+                         attacker does not have it.
         """
         ball = world.ball
         if enemy is None or ball.x > BLOCK_LINE_X or self.field.own_penalty_area.contains(ball.x, ball.y):
             return False
+        if ball.velocity_x < -BLOCK_ADVANCE_SPEED:
+            self.advance_until = world.time + BLOCK_ADVANCE_TIME
+        if ball.x > ZONE_LOW:
+            # midfield: only against a ball that really comes towards us. In a
+            # duel at a still ball, and when our attacker plays it, blocking
+            # would only give up ground.
+            if world.time > self.advance_until or self.attacker_has_it(world):
+                return False
         # only the line enemy -> ball counts here: attack_direction() always leans towards our goal
         return unit_vector(ball.x - enemy.x, ball.y - enemy.y)[0] < BLOCK_AWAY_DIRECTION
 
@@ -198,15 +295,19 @@ class BlockingDefender(ZoneDefender):
             return self.steer(me, target, self.block_speed)
         direction_x, direction_y = self.attack_direction(ball, enemy)
         across = math.atan2(direction_x, -direction_y)
+        # heading to the point, forwards or backwards; near the point more and
+        # more the direction across the line
+        to_point = math.atan2(delta_y, delta_x)
+        if math.cos(to_point - me.heading) < 0.0:
+            to_point += math.pi
         if math.cos(across - me.heading) < 0.0:
-            across += math.pi               # the end of the axis that needs less turning
-        along_error = delta_x * math.cos(across) + delta_y * math.sin(across)
-        side_error = -delta_x * math.sin(across) + delta_y * math.cos(across)
-        # lean towards the line while driving (mirrored when driving backwards)
-        lean = clamp(2.0 * side_error, -0.6, 0.6) * clamp(along_error / 0.1, -1.0, 1.0)
-        alpha = wrap_angle(across + lean - me.heading)
+            across += math.pi
+        near = clamp((BLOCK_ALIGN_DISTANCE - distance) / (0.5 * BLOCK_ALIGN_DISTANCE), 0.0, 1.0)
+        alpha = wrap_angle(to_point - me.heading)
+        alpha += near * wrap_angle(across - me.heading - alpha)
+        along = delta_x * math.cos(me.heading) + delta_y * math.sin(me.heading)
         facing = max(0.0, math.cos(alpha))
-        linear = clamp(BLOCK_SIDE_GAIN * along_error, -self.block_speed, self.block_speed) * facing * facing
+        linear = clamp(BLOCK_SIDE_GAIN * along, -self.block_speed, self.block_speed) * facing
         return linear, ZONE_TURN_GAIN * alpha
 
     def play(self, world):

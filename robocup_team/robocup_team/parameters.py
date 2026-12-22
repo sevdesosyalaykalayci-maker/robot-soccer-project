@@ -267,7 +267,6 @@ ZONE_READY_AHEAD = 0.2          # m, handover only if the attacker is at most th
 ZONE_FORCE_HANDOVER = 0.8       # m, ... or the ball is this far beyond ZONE_HIGH
 ZONE_SUPPORT_SIDE = 0.6         # m, ... and this far to the side (towards the field middle)
 ZONE_DEFENDER_GAP = 0.3         # m, defender support point in front of our penalty area
-ZONE_DEFENDER_EMPTY_GAP = 0.9   # m, the same when no robot may be in the area (the goalkeeper stands there)
 ZONE_STEP_BACK = 0.9            # m, after a handover the defender backs off this far behind the ball ...
 ZONE_STEP_SIDE = 0.8            # m, ... and this far to the side away from the attacker
 ZONE_ARRIVED_DISTANCE = 0.08    # m, at the support point: only face the ball
@@ -275,7 +274,7 @@ ZONE_TURN_GAIN = 3.0            # turning towards the ball at the support point
 
 # ---- blocking defender (role D, defender.py)
 BLOCK_SPEED = 0.5               # m/s, driving to the block point (Create 1 maximum)
-BLOCK_LINE_X = -0.3             # m, only block when the ball is behind this x (our zone, = ZONE_LOW)
+BLOCK_LINE_X = 0.3              # m, only block when the ball is behind this x (= ZONE_HIGH)
 BLOCK_ENEMY_DISTANCE = 0.5      # m, an enemy this close to the ball has it
 BLOCK_GOAL_WEIGHT = 0.75        # attack line: 0 = line enemy -> ball, 1 = line ball -> our goal
 BLOCK_MIN_GAP = 0.4             # m, closest block point in front of the ball
@@ -308,3 +307,11 @@ KEEPER_SMOOTHING = 0.3          # per control step: smooths the target (ball noi
 SHOOTER_PUSH_BOOST = 2.0        # push with full weight although the ball touches the robot
 SHOOTER_SHOT_ZONE = 1.2         # m, speeding up starts this far before the enemy penalty area
 SHOOTER_SHOT_ANGLE = math.radians(60)   # heading error at which the speed-up has faded out
+
+# ---- defender v6: turning across the attack line, guard point, midfield
+BLOCK_ALIGN_DISTANCE = 0.2      # m, this close to the block point the robot starts to turn across the line
+GUARD_GAP = 1.3                 # m, guard point in front of our area while the attacker plays the ball
+GUARD_ENEMY_DISTANCE = 1.0      # m, enemy this close to the ball: stay on the line ball -> our goal
+TEAMMATE_TIMEOUT = 1.0          # s, attacker not seen for this long: play without it
+BLOCK_ADVANCE_SPEED = 0.05      # m/s, midfield: a ball faster than this towards our goal is an attack ...
+BLOCK_ADVANCE_TIME = 0.8        # s, ... and stays one for this long

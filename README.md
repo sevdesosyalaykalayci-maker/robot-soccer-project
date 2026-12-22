@@ -18,18 +18,18 @@ EE 451 term project (2026), phase two: the ROS 2 Jazzy package of our three-robo
 | Role | Robot | Code |
 |---|---|---|
 | `K` | Goalkeeper: follows the ball on a line in front of the goal | `robocup_team/robocup_team/keeper.py` |
-| `D` | Defender: gets in front of the enemy and blocks | `robocup_team/robocup_team/defender.py` |
+| `D` | Defender: gets in front of the enemy, retreats with the attack and blocks | `robocup_team/robocup_team/defender.py` |
 | `Z` | Striker, Tim's version, behaviour unchanged | `robocup_team/robocup_team/team_zones.py` |
 | `Z2` | Striker option with an earlier, stronger shot | `robocup_team/robocup_team/team_zones.py` |
 
 ## Status (22.12.2026)
 
-- Code: version v5.
-- **Nothing in v5 has been tested on the real robots yet**, only in the 2D simulator.
+- Code: version v6.
+- **Nothing in v6 has been tested on the real robots yet**, only in the 2D simulator.
 - The penalty areas have half their original depth. Only our goalkeeper may be in our own area.
-- The goal may get wider. When the new width is known, set `goal_width` in `config/real_robot.yaml` on all three robots.
+- Goal width: 1.20 m (measured 22.12.2026). If it changes, set `goal_width` in `config/real_robot.yaml` on all three robots.
 - Open problem: with opponents on the field we did not score in the simulator, neither with `Z` nor with `Z2`.
-- The side walls and cut corners in `real_field.yaml` are simulation values. Check them on the field.
+- The side walls in `real_field.yaml` are still simulation values. Check them on the field.
 
 ## Installation
 
@@ -58,3 +58,5 @@ python3 -m pytest -q test
 4. Open a pull request on GitHub and merge it into `main` after a teammate has looked at it.
 
 In a match, all three robots must run the same version of `main` with the same `real_robot.yaml` settings.
+
+To update a robot that already has the repository, run `git pull` in `~/ros2_ws/src/robot-soccer-project`, then build again with the `colcon build` command above and restart the node.
