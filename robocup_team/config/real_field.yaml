@@ -1,0 +1,25 @@
+# Real playing field, written by hand from the probe numbers in TEAM_NOTES.md (measured 21.12.2026):
+#   MEASURED:      goal lines x = +-3.011, goal half width 0.597, penalty areas 0.999 deep, half width 0.980
+#   NOT MEASURED:  boundary (side walls, cut corners), goal_box depth: still the numbers of the simulated field
+# The penalty areas are the ORIGINAL size: area_depth_scale in real_robot.yaml halves them (rule change).
+# Do not halve them here as well.
+# Field frame: origin at the field centre, x from the red goal to the blue goal.
+/**:
+  ros__parameters:
+    field:
+      boundary: [3.011, -1.8, 3.011, 1.8, 2.3, 2.5, -2.3, 2.5, -3.011, 1.8, -3.011, -1.8,
+        -2.3, -2.5, 2.3, -2.5]
+    red:
+      robots: [red_1, red_2, red_3]
+      start_poses: [-1.8, 0.7, 0.0, -1.8, 0.0, 0.0, -1.8, -0.7, 0.0]
+      goal_line: [-3.011, -0.597, -3.011, 0.597]
+      goal_box: [-3.456, -0.597, -3.011, 0.597]
+      penalty_area: [-3.011, -0.980, -2.012, 0.980]
+      ball_after_conceding: [-0.5, 0.0]
+    blue:
+      robots: [blue_1, blue_2, blue_3]
+      start_poses: [1.8, -0.7, 3.142, 1.8, 0.0, 3.142, 1.8, 0.7, 3.142]
+      goal_line: [3.011, -0.597, 3.011, 0.597]
+      goal_box: [3.011, -0.597, 3.456, 0.597]
+      penalty_area: [2.012, -0.980, 3.011, 0.980]
+      ball_after_conceding: [0.5, 0.0]

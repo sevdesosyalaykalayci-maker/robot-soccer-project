@@ -1,0 +1,34 @@
+# Probe readings of the real field, [x, y, z] in metres, in the frame of the
+# camera system. Hold the probe vertical, tip on the point. Replace every
+# number below with your reading (these example numbers are the simulated
+# field, so the script gives the simulation field back).
+#
+# Which goal is red: the goal the red team DEFENDS.
+
+red_goal_post_1: [-3.0, 0.6, 0.0]        # the two posts of the red goal, on the goal line (either order)
+red_goal_post_2: [-3.0, -0.6, 0.0]
+blue_goal_post_1: [3.0, 0.6, 0.0]        # the two posts of the blue goal
+blue_goal_post_2: [3.0, -0.6, 0.0]
+
+red_penalty_front_1: [-2.0, 1.0, 0.0]    # the two FRONT corners of the red penalty area (towards the middle)
+red_penalty_front_2: [-2.0, -1.0, 0.0]
+blue_penalty_front_1: [2.0, 1.0, 0.0]
+blue_penalty_front_2: [2.0, -1.0, 0.0]
+
+# the inner corners of the walls, in order around the field: 4 points for a
+# rectangle, 8 for a field with cut corners
+boundary:
+  - [3.0, -1.8, 0.0]
+  - [3.0, 1.8, 0.0]
+  - [2.3, 2.5, 0.0]
+  - [-2.3, 2.5, 0.0]
+  - [-3.0, 1.8, 0.0]
+  - [-3.0, -1.8, 0.0]
+  - [-2.3, -2.5, 0.0]
+  - [2.3, -2.5, 0.0]
+
+centre_spot: [0.0, 0.0, 0.0]             # optional, only a check
+
+# the names the camera system uses for the robots (the {name} in the pose topic)
+red_robots: ["red_1", "red_2", "red_3"]
+blue_robots: ["blue_1", "blue_2", "blue_3"]

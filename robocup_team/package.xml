@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<!--
+  Date: 16.12.2026
+  Developed by: Tim Bendele
+  Project: EE 451 Term Project 2026, phase one - a three-robot soccer team for robocup_sim
+  Summary: ROS 2 package manifest of robocup_team.
+-->
+<package format="3">
+  <name>robocup_team</name>
+  <version>0.1.0</version>
+  <description>EE 451 term project, phase one: decision making, navigation and control of a
+    three-robot soccer team (roles A striker, B goalkeeper, C defender) for robocup_sim.</description>
+  <maintainer email="student@boun.edu.tr">Tim Bendele</maintainer>
+  <license>TODO</license>
+
+  <depend>rclpy</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>rosidl_runtime_py</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>robocup_sim</exec_depend>
+  <!-- used by launch/match.launch.py (the same as robocup_sim's own launch file) -->
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>xacro</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

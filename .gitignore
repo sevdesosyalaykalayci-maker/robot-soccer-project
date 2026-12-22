@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+# ROS 2 / colcon
+build/
+install/
+log/
+# Kayitlar ve videolar
+robocup_logs/
+*.db3
+*.mcap
+*.mp4
+*.zip
+# Editor
+.vscode/
+.idea/

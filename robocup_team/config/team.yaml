@@ -1,0 +1,21 @@
+# Date: 16.12.2026
+# Developed by: Tim Bendele
+# Project: EE 451 Term Project 2026, phase one - a three-robot soccer team for the
+#          robocup_sim simulation (ROS 2 package robocup_team)
+# Summary: ROS parameters of every player node that may need tuning in Gazebo
+#          or on the real robots. The defaults are in robocup_team/parameters.py.
+/**:
+  ros__parameters:
+    rate: 50.0                # Hz, control loop
+    a_max: 4.0                # m/s^2, acceleration limit
+    a_brake: 9.0              # m/s^2, deceleration limit
+    keeper_offset: 0.3        # m, goalkeeper HOME at x = goal line + keeper_offset
+    aim_side: true            # attacker shoots at the side the enemy keeper does not cover
+                              # (false: at the goal centre; use false if a shot rolls too short)
+
+    # safety filter (rules 2-5)
+    area_margin: 0.05         # m, distance kept from a forbidden penalty area
+    shot_area_margin: 0.012   # m, the same while the attacker pushes the ball (shot power)
+    area_deceleration: 8.0    # m/s^2, braking assumed by the area barrier
+    latency: 0.03             # s, delay of pose + control loop, added to the margin
+    stop_distance: 0.36       # m, centre distance at which we never move towards a robot

@@ -1,0 +1,85 @@
+# Date: 21.12.2026
+# Developed by: Tim Bendele
+# Project: EE 451 Term Project 2026, phase two - a three-robot soccer team on the
+#          real robots (ROS 2 package robocup_team)
+# Summary: ROS parameters for the REAL robots (used by launch/real_robot.launch.py).
+#          Safer starting values than in the simulation, because the camera
+#          positions are noisy and delayed and the real wheels slip.
+#          TO DO at the field:
+#            1. command_topic: /<ROBOT_NAMESPACE>/cmd_vel (geometry_msgs/Twist)
+#            2. frame_origin_x/y, frame_rotation: printed by tools/make_field_yaml.py
+#            3. margins and latency: from the measurements of measure_camera.py
+/**:
+  ros__parameters:
+    use_sim_time: false
+    rate: 50.0                # Hz, control loop (only used while no poses arrive, see control_on_pose)
+    control_on_pose: true     # decide as soon as our own new pose arrives (newest data, ~115 Hz)
+
+    # ---- positions: the lab's motion capture, one topic for all rigid bodies
+    pose_type: "mocap"
+    mocap_topic: "/mocap/rigid_bodies"
+    mocap_message_type: ""    # empty: looked up on the running system (ros2 topic info)
+    ball_source: "markers"    # the ball is an UNLABELED marker on /mocap/markers (not a rigid body)
+    markers_topic: "/mocap/markers"
+    ball_name: "ball"         # only used with ball_source: "rigid_body"
+    # drive commands: geometry_msgs/Twist on /<robot namespace>/cmd_vel
+    # ({robot} is replaced by the robot name; check: echo $ROBOT_NAMESPACE on the robot)
+    command_type: "twist"
+    command_topic: "/{namespace}/cmd_vel"   # {namespace} = $ROBOT_NAMESPACE of this Pi (pi10 -> /pi10/cmd_vel)
+    pose_timeout: 0.25        # s, own position older than this: stop ...
+    blind_time: 0.5           # s, ... unless it is younger than this and no robot is within 0.8 m:
+                              #    then keep driving on the predicted position
+    debug_log: true           # one CSV line per control step in ~/robocup_logs (send it for analysis)
+    fast_mocap: true          # read the motion capture bytes directly (the Pi is too slow for the normal way)
+    max_command_speed: 0.5    # m/s, hard limit of everything sent (goalkeeper and defender robots, max 0.5)
+    attacker_max_command_speed: 0.7   # m/s, the attacker runs on a faster robot (roles A L S I R Z)
+
+    # ---- camera frame -> field frame (from tools/make_field_yaml.py)
+    frame_origin_x: -0.5527   # m, field centre in camera coordinates (measured 21.12.)
+    frame_origin_y: 0.5470    # m
+    frame_rotation: 1.5640    # rad (89.6 deg), direction of the field x axis in camera coordinates
+
+    # ---- driving (real wheels slip: gentler than in the simulation)
+    a_max: 1.5                # m/s^2, acceleration limit
+    a_brake: 3.0              # m/s^2, deceleration limit
+    # turning: the positions arrive late, a strong turn controller overshoots
+    # and the robot spins back and forth
+    max_turn: 1.5             # rad/s, fastest turn (simulation 5.5)
+    turn_acceleration: 6.0    # rad/s^2 (simulation 30)
+    turn_scale: 0.5           # factor on every turn command (1.0 = as in the simulation)
+    # attacker robot (Kobuki): reacts in ~0.1 s (measured with
+    # tools/measure_reaction.py), a bit softer turning than the Creates
+    attacker_turn_scale: 0.35
+    attacker_max_turn: 1.2    # rad/s
+    attacker_latency: 0.35    # s, brake distance in front of penalty areas and robots
+    # delay compensation: turn the measured heading forward by this time with
+    # the last turn command (0 = off). In the offline tests with 0.15-0.35 s
+    # delay the smooth lean attacker was best WITHOUT it, so it is off.
+    predict_time: 0.0         # s
+
+    # ---- rule change of 22.12.2026: penalty areas halved, no robot inside (also not the goalkeeper)
+    # do NOT also change the size in real_field.yaml, or the area gets halved twice
+    area_depth_scale: 0.5     # 0.5 = half as deep (away from the goal line), 1.0 = as measured
+    area_width_scale: 1.0     # 0.5 = half as wide (along the goal line), 1.0 = as measured
+    empty_areas: true         # no robot of our team enters any penalty area
+
+    # ---- base roles K (goalkeeper) / D (defender)
+    base_speed: 0.35          # m/s
+    block_speed: 0.5          # m/s, role D driving in front of an enemy attack (lower it if the robot overshoots)
+
+    # ---- lean attacker (role:=L)
+    lean_speed: 0.4           # m/s, driving to the ball
+    lean_push_speed: 0.3      # m/s, pushing the ball
+    lean_shot_speed: 0.7      # m/s, pushing straight at the goal close to the enemy area
+    keeper_offset: 0.3        # m, goalkeeper HOME at x = goal line + keeper_offset
+    aim_side: true            # attacker shoots at the side the enemy keeper does not cover
+
+    # ---- safety filter (rules 2-5): bigger margins for the camera error
+    area_margin: 0.15         # m, extra distance kept to a forbidden penalty area
+    shot_area_margin: 0.12    # m, the same while shooting (the robot may not cross the line with any part)
+    attacker_area_extra: 0.04 # m, added to both margins for the attacker robot (Kobuki: ~1.2 cm larger radius, faster)
+    area_deceleration: 1.5    # m/s^2, braking assumed in front of an area (Create brakes gently)
+    latency: 0.3              # s, delay of the whole loop (camera + Wi-Fi + robot reaction) for the area brake
+    stop_distance: 0.42       # m, centre distance at which we never drive towards a robot (contact ~0.35)
+    freeze_on_enemy: false    # true: stand still when an enemy drives at us (made the attacker too passive)
+    avoid_robots: true        # bend the path around robots in the way (false: drive straight, only brake)
