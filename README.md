@@ -27,7 +27,7 @@ EE 451 term project (2026), phase two: the ROS 2 Jazzy package of our three-robo
 - Code: version v6.
 - **Nothing in v6 has been tested on the real robots yet**, only in the 2D simulator.
 - The penalty areas have half their original depth. Only our goalkeeper may be in our own area.
-- Goal width: 1.20 m (measured 22.12.2026). If it changes, set `goal_width` in `config/real_robot.yaml` on all three robots.
+- Goal width: 1.95 m, between the two posts on the back wall (net 1.20 m + 0.375 m on each side, measured 22.12.2026). If it changes, set `goal_width` in `config/real_robot.yaml` on all three robots.
 - Open problem: with opponents on the field we did not score in the simulator, neither with `Z` nor with `Z2`.
 - The side walls in `real_field.yaml` are still simulation values. Check them on the field.
 

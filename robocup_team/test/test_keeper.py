@@ -118,3 +118,33 @@ def test_z_is_unchanged_and_z2_shoots():
     """
     assert ROLES['Z'](Field(), {}).push_boost == 1.0
     assert ROLES['Z2'](Field(), {}).push_boost > 1.0
+
+
+def test_hidden_ball_holds_the_line_without_clearing_or_shot_prediction():
+    """
+    Summary: Ball not seen for more than KEEPER_BALL_TIMEOUT: stay on the line at the last
+             seen ball, do not clear, do not follow an old ball speed.
+    Input: -
+    Output: - (pytest assertion)
+    Additional info: the ball rolls at our goal and into our area, then its marker is hidden.
+    """
+    field = small_area_field()
+    player = Player(field, 'red', 'red_1', ['red_2'], ['blue_1'], 'K', RULES)
+    x, y, heading = -2.7, 0.0, 1.5708
+    modes = []
+    for step in range(200):
+        time = 0.02 * step
+        player.on_pose('red_1', x, y, heading, time)
+        if time < 1.0:
+            player.on_pose('ball', -1.6 - time, 0.3 + 0.1 * time, 0.0, time)   # last seen at (-2.6, 0.4)
+        (left, right), status = player.tick(time, 0.02)
+        modes.append(status['mode'])
+        speed, turn = 0.018 * (left + right), 0.036 * (right - left) / 0.26
+        x += 0.02 * speed * math.cos(heading)
+        y += 0.02 * speed * math.sin(heading)
+        heading += 0.02 * turn
+    assert modes[40] == 'keeper_line'
+    assert set(modes[80:]) == {'keeper_no_ball'}            # 0.5 s after the last ball: no keeper_clear
+    # on the line, between the last seen ball (-2.6, 0.4) and the goal centre: y = 0.4 * 0.3 / 0.4
+    assert abs(x + 2.7) < 0.1 and abs(y - 0.3) < 0.05
+    assert abs(left) + abs(right) < 0.5                     # and standing there

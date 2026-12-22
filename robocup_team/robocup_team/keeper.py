@@ -13,6 +13,9 @@ Summary: GOALKEEPER (role K) that follows the ball and closes the goal.
              differential-drive robot cannot move sideways, but like this it
              follows the ball by driving forwards and backwards, without
              turning first.
+           - If the ball was not seen for KEEPER_BALL_TIMEOUT (a robot hides
+             its marker), it holds the line where the ball was last seen:
+             no clearing and no shot prediction on old data.
            - Where the line is depends on the rules (keeper_in_area):
              in front of our goal if the goalkeeper may be in our penalty
              area, else in front of the area. Inside, it also pushes a slow
@@ -23,7 +26,7 @@ import math
 
 from .geom import clamp, wrap_angle
 from .lean_attacker import LeanAttacker, avoid_robots
-from .parameters import (KEEPER_AREA_GAP, KEEPER_BACK_DISTANCE, KEEPER_CLEAR_SPEED, KEEPER_GOAL_GAP, KEEPER_LINE_DISTANCE,
+from .parameters import (KEEPER_AREA_GAP, KEEPER_BACK_DISTANCE, KEEPER_BALL_TIMEOUT, KEEPER_CLEAR_SPEED, KEEPER_GOAL_GAP, KEEPER_LINE_DISTANCE,
                          KEEPER_POST_REACH, KEEPER_SHOT_SPEED, KEEPER_SIDE_GAIN, KEEPER_SMOOTHING, KEEPER_SPEED,
                          KEEPER_TURN_GAIN, ROBOT_RADIUS)
 from .roles import ROLES
@@ -54,6 +57,7 @@ class Keeper(LeanAttacker):
         if not self.in_area:
             self.forbidden_areas = [field.own_penalty_area, field.enemy_penalty_area]
         self.line_y = None
+        self.ball_is_old = False
         self.clearing = False
         self.returning = True
 
@@ -84,7 +88,7 @@ class Keeper(LeanAttacker):
         limit = max(0.1, self.field.goal_half_width - KEEPER_POST_REACH)
         if ball.x > x + 0.05:
             y = goal_y + (ball.y - goal_y) * (x - goal_x) / (ball.x - goal_x)
-            if ball.velocity_x < -KEEPER_SHOT_SPEED:
+            if ball.velocity_x < -KEEPER_SHOT_SPEED and not self.ball_is_old:
                 crossing = ball.y + ball.velocity_y * (x - ball.x) / ball.velocity_x
                 at_goal = ball.y + ball.velocity_y * (goal_x - ball.x) / ball.velocity_x
                 if abs(at_goal - goal_y) < self.field.goal_half_width + 0.2:
@@ -105,8 +109,8 @@ class Keeper(LeanAttacker):
         """
         ball = world.ball
         area = self.field.own_penalty_area
-        if not self.in_area:
-            return False
+        if not self.in_area or self.ball_is_old:
+            return False        # never drive at a ball we do not see
         margin = 0.1 if self.clearing else 0.0
         me = world.my_track()
         return (area.contains(ball.x, ball.y, margin) and ball.speed < KEEPER_CLEAR_SPEED
@@ -133,6 +137,7 @@ class Keeper(LeanAttacker):
         """
         me = world.my_track()
         ball = world.ball
+        self.ball_is_old = ball.last_time is None or world.time - ball.last_time > KEEPER_BALL_TIMEOUT
         self.clearing = self.should_clear(world)
         if self.clearing:
             linear, angular, _ = super().play(world)
@@ -144,7 +149,8 @@ class Keeper(LeanAttacker):
         delta_x, delta_y = target[0] - me.x, target[1] - me.y
         # too far from the line: drive back until really on it (two limits, so it does not switch
         # back and forth); a ball rolling at our goal is more important than the perfect line
-        shot = ball.velocity_x < -KEEPER_SHOT_SPEED and abs(delta_x) < KEEPER_LINE_DISTANCE
+        shot = (ball.velocity_x < -KEEPER_SHOT_SPEED and not self.ball_is_old
+                and abs(delta_x) < KEEPER_LINE_DISTANCE)
         if abs(delta_x) > KEEPER_LINE_DISTANCE or abs(delta_y) > 3.0 * KEEPER_LINE_DISTANCE:
             self.returning = True
         elif shot or math.hypot(delta_x, delta_y) < KEEPER_BACK_DISTANCE:
@@ -162,7 +168,8 @@ class Keeper(LeanAttacker):
         heading = along * 0.5 * math.pi - lean
         alpha = wrap_angle(heading - me.heading)
         facing = max(0.0, math.cos(alpha))
-        return along * speed * facing * facing, KEEPER_TURN_GAIN * alpha, {'mode': 'keeper_line'}
+        mode = 'keeper_no_ball' if self.ball_is_old else 'keeper_line'
+        return along * speed * facing * facing, KEEPER_TURN_GAIN * alpha, {'mode': mode}
 
 
 ROLES['K'] = Keeper
