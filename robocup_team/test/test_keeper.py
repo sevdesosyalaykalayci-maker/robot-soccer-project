@@ -87,8 +87,47 @@ def test_clears_only_a_ball_in_front_of_it():
     Additional info: -
     """
     field = small_area_field()
-    assert drive(field, (-2.8, 0.0, 0.0), lambda time: (-2.6, 0.5), 0.1)[1] == 'keeper_clear'
+    full_area = Field()
+    assert drive(full_area, (-2.7, 0.0, 1.57), lambda time: (-2.3, 0.3), 0.1)[1] == 'keeper_clear'
     assert drive(field, (-2.6, 0.0, 1.57), lambda time: (-2.9, 0.4), 0.1)[1] != 'keeper_clear'
+    # beside us there is no room to get behind the ball: never the attacker manoeuvre there
+    assert drive(field, (-2.71, -0.28, 1.57), lambda time: (-2.57, -0.5), 3.0)[1] != 'keeper_clear'
+
+
+def test_ball_beside_it_is_pushed_along_the_line_without_turning():
+    """
+    Summary: Slow ball in our area beside the keeper (real robot 22.12.): push it outwards along the line.
+    Input: -
+    Output: - (pytest assertion)
+    Additional info: the ball is carried by a simple contact model; the keeper
+                     must keep its heading (no turning on the spot) and the
+                     ball must leave the area to the side, not towards the goal.
+    """
+    field = small_area_field()
+    player = Player(field, 'red', 'red_1', ['red_2'], ['blue_1'], 'K', RULES)
+    x, y, heading = -2.71, 0.1, 0.5 * math.pi
+    ball_x, ball_y = -2.62, 0.5
+    modes = set()
+    largest_turn = 0.0
+    for step in range(int(8.0 / 0.02)):
+        time = 0.02 * step
+        player.on_pose('red_1', x, y, heading, time)
+        player.on_pose('ball', ball_x, ball_y, 0.0, time)
+        (left, right), status = player.tick(time, 0.02)
+        modes.add(status['mode'])
+        speed, turn = 0.018 * (left + right), 0.036 * (right - left) / 0.26
+        x += 0.02 * speed * math.cos(heading)
+        y += 0.02 * speed * math.sin(heading)
+        heading += 0.02 * turn
+        largest_turn = max(largest_turn, abs(heading - 0.5 * math.pi))
+        distance = math.hypot(ball_x - x, ball_y - y)
+        if distance < 0.215:        # contact: the round robot pushes the ball away from its centre
+            ball_x = x + (ball_x - x) * 0.215 / distance
+            ball_y = y + (ball_y - y) * 0.215 / distance
+    assert 'keeper_sweep' in modes and 'keeper_clear' not in modes
+    assert largest_turn < 0.6
+    assert not field.own_penalty_area.contains(ball_x, ball_y, 0.0)
+    assert ball_x > -2.71           # pushed forwards / sideways, not towards the goal line
 
 
 def test_goal_width_changes_the_reach():

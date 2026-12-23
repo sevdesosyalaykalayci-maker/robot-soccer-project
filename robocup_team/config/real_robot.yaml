@@ -19,7 +19,7 @@
     pose_type: "mocap"
     mocap_topic: "/mocap/rigid_bodies"
     mocap_message_type: ""    # empty: looked up on the running system (ros2 topic info)
-    ball_source: "markers"    # the ball is an UNLABELED marker on /mocap/markers (not a rigid body)
+    ball_source: "rigid_body"    # the ball is a named rigid body ("ball") on /mocap/rigid_bodies since 22.12.; "markers" = unlabeled marker
     markers_topic: "/mocap/markers"
     ball_name: "ball"         # only used with ball_source: "rigid_body"
     # drive commands: geometry_msgs/Twist on /<robot namespace>/cmd_vel
