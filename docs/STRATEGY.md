@@ -9,7 +9,7 @@ the same camera data and decide by the same rules. Everything is calculated in t
 | Penalty areas are half as deep (0.5 m from the goal line) | `area_depth_scale: 0.5` |
 | Defender and striker stay out of both penalty areas | `empty_areas: true` |
 | Our goalkeeper may be in our own area | `keeper_in_area: true` |
-| Goal width 1.95 m, between the posts on the back wall (net 1.20 m + 2 x 0.375 m, measured 22.12.2026) | `goal_width: 1.95` |
+| Goal width 2.85 m, between the posts on the back wall (probe, 23.12.2026: posts at y = -1.49 and +1.36 m) | `goal_width: 2.85` |
 
 Do not change the sizes in `config/real_field.yaml` as well. The code halves the area itself. If the goal
 changes, write the new width in metres in `goal_width` on all three robots. No rebuild is needed when the package was built with
@@ -117,7 +117,7 @@ ros2 launch robocup_team real_robot.launch.py robot:=robot3 role:=K team:=red re
 ```
 
 ## First tests on the field
-1. **Log check:** the start log must show about `penalty area: 0.50 m deep` and `goal 1.95 m wide`.
+1. **Log check:** the start log must show about `penalty area: 0.50 m deep` and `goal 2.85 m wide`.
 2. **Walls:** the side walls in `real_field.yaml` are simulation values. With the driver off, hold a robot
    against a side wall: y in the log should be about +-2.33. At a cut corner |x| + |y| should be about 4.58.
 3. **Goalkeeper:** set `keeper_speed: 0.3`, start only the goalkeeper and move the ball slowly from side to side. It should

@@ -65,7 +65,7 @@
     keeper_in_area: true      # ... except the goalkeeper (role K), which may be in OUR area (false: it stays outside too)
     # the goal is now between the two posts standing on the back wall, 0.375 m outside the net on each
     # side: 1.20 + 2 * 0.375 = 1.95 m (tape measure 22.12.2026). 0.0 = as in real_field.yaml (1.194)
-    goal_width: 1.95
+    goal_width: 2.85          # m, between the posts on the back wall, measured with the probe 23.12. (posts at y = -1.49 and +1.36)
     keeper_speed: 0.5         # m/s, goalkeeper on its line (lower it if it overshoots)
 
     # ---- base roles K (goalkeeper) / D (defender)
