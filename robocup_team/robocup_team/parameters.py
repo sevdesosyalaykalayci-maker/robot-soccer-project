@@ -297,11 +297,14 @@ KEEPER_AREA_GAP = 0.4           # m, line in front of our area (no robot may be 
 KEEPER_POST_REACH = 0.1         # m, stays this far inside the posts
 KEEPER_SHOT_SPEED = 0.2         # m/s, ball faster than this towards our goal: meet it on the line
 KEEPER_CLEAR_SPEED = 0.25       # m/s, a slower ball in our area is pushed out (only if we may be in it)
+KEEPER_CLEAR_AHEAD = 0.3        # m, ... driving at it only if it is this far in front of us (room to push)
+KEEPER_SWEEP_PAST = 0.3         # m, a ball beside us on the line: drive this far past it along the line
 KEEPER_LINE_DISTANCE = 0.25     # m, further from the line: drive back to it normally
 KEEPER_BACK_DISTANCE = 0.08     # m, ... until it is this close to its point
 KEEPER_SIDE_GAIN = 3.0          # 1/s, speed along the line per m of error
 KEEPER_TURN_GAIN = 3.0          # turning onto the direction of the line
 KEEPER_SMOOTHING = 0.3          # per control step: smooths the target (ball noise)
+KEEPER_BALL_TIMEOUT = 0.5       # s, ball not seen for longer (hidden by a robot): hold the line, no clearing
 
 # ---- zone attacker with a real shot (role Z2, team_zones.py)
 SHOOTER_PUSH_BOOST = 2.0        # push with full weight although the ball touches the robot

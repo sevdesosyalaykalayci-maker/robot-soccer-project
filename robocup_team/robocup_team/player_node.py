@@ -407,6 +407,8 @@ class PlayerNode(Node):
                 self.use_pose('ball', x, y, heading)
             elif name in self.robot_names:
                 self.use_pose(name, x, y, heading)
+            elif self.ball_source != 'markers' and name.startswith(self.ball_name):
+                pass    # a second body on the same ball (ball2): never an obstacle
             elif z < OBSTACLE_MAX_HEIGHT:
                 # any other body on the field: an obstacle (never drive into it)
                 field_x, field_y, field_heading = self.to_field_frame(x, y, heading)

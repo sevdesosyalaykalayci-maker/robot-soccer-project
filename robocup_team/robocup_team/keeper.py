@@ -13,6 +13,9 @@ Summary: GOALKEEPER (role K) that follows the ball and closes the goal.
              differential-drive robot cannot move sideways, but like this it
              follows the ball by driving forwards and backwards, without
              turning first.
+           - If the ball was not seen for KEEPER_BALL_TIMEOUT (a robot hides
+             its marker), it holds the line where the ball was last seen:
+             no clearing and no shot prediction on old data.
            - Where the line is depends on the rules (keeper_in_area):
              in front of our goal if the goalkeeper may be in our penalty
              area, else in front of the area. Inside, it also pushes a slow
@@ -23,8 +26,9 @@ import math
 
 from .geom import clamp, wrap_angle
 from .lean_attacker import LeanAttacker, avoid_robots
-from .parameters import (KEEPER_AREA_GAP, KEEPER_BACK_DISTANCE, KEEPER_CLEAR_SPEED, KEEPER_GOAL_GAP, KEEPER_LINE_DISTANCE,
-                         KEEPER_POST_REACH, KEEPER_SHOT_SPEED, KEEPER_SIDE_GAIN, KEEPER_SMOOTHING, KEEPER_SPEED,
+from .parameters import (KEEPER_AREA_GAP, KEEPER_BACK_DISTANCE, KEEPER_BALL_TIMEOUT, KEEPER_CLEAR_AHEAD,
+                         KEEPER_CLEAR_SPEED, KEEPER_GOAL_GAP, KEEPER_LINE_DISTANCE, KEEPER_POST_REACH, KEEPER_SHOT_SPEED,
+                         KEEPER_SIDE_GAIN, KEEPER_SMOOTHING, KEEPER_SPEED, KEEPER_SWEEP_PAST,
                          KEEPER_TURN_GAIN, ROBOT_RADIUS)
 from .roles import ROLES
 
@@ -54,7 +58,9 @@ class Keeper(LeanAttacker):
         if not self.in_area:
             self.forbidden_areas = [field.own_penalty_area, field.enemy_penalty_area]
         self.line_y = None
+        self.ball_is_old = False
         self.clearing = False
+        self.sweep_side = 0.0       # +1 / -1 while pushing a ball along the line, else 0
         self.returning = True
 
     def line_x(self):
@@ -84,7 +90,7 @@ class Keeper(LeanAttacker):
         limit = max(0.1, self.field.goal_half_width - KEEPER_POST_REACH)
         if ball.x > x + 0.05:
             y = goal_y + (ball.y - goal_y) * (x - goal_x) / (ball.x - goal_x)
-            if ball.velocity_x < -KEEPER_SHOT_SPEED:
+            if ball.velocity_x < -KEEPER_SHOT_SPEED and not self.ball_is_old:
                 crossing = ball.y + ball.velocity_y * (x - ball.x) / ball.velocity_x
                 at_goal = ball.y + ball.velocity_y * (goal_x - ball.x) / ball.velocity_x
                 if abs(at_goal - goal_y) < self.field.goal_half_width + 0.2:
@@ -105,12 +111,45 @@ class Keeper(LeanAttacker):
         """
         ball = world.ball
         area = self.field.own_penalty_area
-        if not self.in_area:
-            return False
+        if not self.in_area or self.ball_is_old:
+            return False        # never drive at a ball we do not see
         margin = 0.1 if self.clearing else 0.0
         me = world.my_track()
+        # only a ball clearly in front of us: beside us there is no room to get
+        # behind it (real robot, 22.12.: it turned on the spot for 16 s)
         return (area.contains(ball.x, ball.y, margin) and ball.speed < KEEPER_CLEAR_SPEED
-                and ball.x > me.x - margin)
+                and ball.x > me.x + KEEPER_CLEAR_AHEAD - margin)
+
+    def should_sweep(self, world):
+        """
+        Summary: Push a slow ball that lies beside us in our area along the line, away from the goal centre?
+        Input: world
+        Output: True or False (self.sweep_side = direction, +1 / -1)
+        Additional info: no turning: the robot keeps driving along its line.
+                         Only outwards (never across the goal mouth), only a
+                         ball that is not behind our line (a round robot would
+                         deflect that one towards the goal). The ball speed
+                         only counts at the start: a pushed ball is fast.
+        """
+        ball = world.ball
+        me = world.my_track()
+        area = self.field.own_penalty_area
+        goal_y = self.field.own_goal_center[1]
+        started = self.sweep_side != 0.0
+        if started:
+            side = self.sweep_side
+        elif abs(ball.y - goal_y) > 0.1:
+            side = 1.0 if ball.y > goal_y else -1.0
+        else:
+            side = 1.0 if ball.y > me.y else -1.0
+        ahead = (ball.y - me.y) * side
+        sweep = (self.in_area and not self.ball_is_old and not self.returning
+                 and area.contains(ball.x, ball.y, 0.1 if started else 0.0)
+                 and ball.x > me.x - (0.05 if started else 0.0)
+                 and ball.velocity_x > -KEEPER_SHOT_SPEED
+                 and (ahead > 0.0 if started else ahead > 0.1 and ball.speed < KEEPER_CLEAR_SPEED))
+        self.sweep_side = side if sweep else 0.0
+        return sweep
 
     def aim_point(self, world, ball):
         """
@@ -133,18 +172,24 @@ class Keeper(LeanAttacker):
         """
         me = world.my_track()
         ball = world.ball
+        self.ball_is_old = ball.last_time is None or world.time - ball.last_time > KEEPER_BALL_TIMEOUT
         self.clearing = self.should_clear(world)
         if self.clearing:
             linear, angular, _ = super().play(world)
             return linear, angular, {'mode': 'keeper_clear'}
 
         x, y = self.line_point(ball)
+        sweeping = self.should_sweep(world)
+        if sweeping:
+            goal_y, reach = self.field.own_goal_center[1], self.field.goal_half_width
+            y = clamp(ball.y + self.sweep_side * KEEPER_SWEEP_PAST, goal_y - reach, goal_y + reach)
         self.line_y = y if self.line_y is None else self.line_y + KEEPER_SMOOTHING * (y - self.line_y)
         target = (x, self.line_y)
         delta_x, delta_y = target[0] - me.x, target[1] - me.y
         # too far from the line: drive back until really on it (two limits, so it does not switch
         # back and forth); a ball rolling at our goal is more important than the perfect line
-        shot = ball.velocity_x < -KEEPER_SHOT_SPEED and abs(delta_x) < KEEPER_LINE_DISTANCE
+        shot = (ball.velocity_x < -KEEPER_SHOT_SPEED and not self.ball_is_old
+                and abs(delta_x) < KEEPER_LINE_DISTANCE)
         if abs(delta_x) > KEEPER_LINE_DISTANCE or abs(delta_y) > 3.0 * KEEPER_LINE_DISTANCE:
             self.returning = True
         elif shot or math.hypot(delta_x, delta_y) < KEEPER_BACK_DISTANCE:
@@ -162,7 +207,8 @@ class Keeper(LeanAttacker):
         heading = along * 0.5 * math.pi - lean
         alpha = wrap_angle(heading - me.heading)
         facing = max(0.0, math.cos(alpha))
-        return along * speed * facing * facing, KEEPER_TURN_GAIN * alpha, {'mode': 'keeper_line'}
+        mode = 'keeper_no_ball' if self.ball_is_old else 'keeper_sweep' if sweeping else 'keeper_line'
+        return along * speed * facing * facing, KEEPER_TURN_GAIN * alpha, {'mode': mode}
 
 
 ROLES['K'] = Keeper

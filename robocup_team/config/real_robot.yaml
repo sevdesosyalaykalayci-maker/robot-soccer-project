@@ -19,7 +19,7 @@
     pose_type: "mocap"
     mocap_topic: "/mocap/rigid_bodies"
     mocap_message_type: ""    # empty: looked up on the running system (ros2 topic info)
-    ball_source: "markers"    # the ball is an UNLABELED marker on /mocap/markers (not a rigid body)
+    ball_source: "rigid_body"    # the ball is a named rigid body ("ball") on /mocap/rigid_bodies since 22.12.; "markers" = unlabeled marker
     markers_topic: "/mocap/markers"
     ball_name: "ball"         # only used with ball_source: "rigid_body"
     # drive commands: geometry_msgs/Twist on /<robot namespace>/cmd_vel
@@ -63,7 +63,9 @@
     area_width_scale: 1.0     # 0.5 = half as wide (along the goal line), 1.0 = as measured
     empty_areas: true         # no robot of our team enters any penalty area ...
     keeper_in_area: true      # ... except the goalkeeper (role K), which may be in OUR area (false: it stays outside too)
-    goal_width: 1.20          # m between the posts (tape measure 22.12.2026), 0.0 = as in real_field.yaml (1.194)
+    # the goal is now between the two posts standing on the back wall, 0.375 m outside the net on each
+    # side: 1.20 + 2 * 0.375 = 1.95 m (tape measure 22.12.2026). 0.0 = as in real_field.yaml (1.194)
+    goal_width: 2.85          # m, between the posts on the back wall, measured with the probe 23.12. (posts at y = -1.49 and +1.36)
     keeper_speed: 0.5         # m/s, goalkeeper on its line (lower it if it overshoots)
 
     # ---- base roles K (goalkeeper) / D (defender)
